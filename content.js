@@ -75,7 +75,7 @@
     });
   }
 
-  // 标记时间线内的「推荐关注」模块，供 CSS 隐藏
+  // 标记时间线内的「推荐关注」模块，供 CSS 隐藏；同时记录虚拟列表行高度
   function markRecommendModules() {
     const main = document.querySelector('main');
     if (!main) return;
@@ -83,6 +83,10 @@
     if (!settings.hideRecommend) {
       document.querySelectorAll('[data-xcv-recommend="hidden"]').forEach((el) => {
         el.removeAttribute('data-xcv-recommend');
+      });
+      document.querySelectorAll('li[data-xcv-recommend-row="hidden"]').forEach((li) => {
+        li.removeAttribute('data-xcv-recommend-row');
+        delete li.dataset.xcvOrigHeight;
       });
       return;
     }
@@ -92,6 +96,12 @@
       const text = el.isConnected ? (el.textContent || '') : '';
       if (!el.isConnected || !RECOMMEND_TITLES.some((k) => text.includes(k))) {
         el.removeAttribute('data-xcv-recommend');
+      }
+    });
+    document.querySelectorAll('li[data-xcv-recommend-row="hidden"]').forEach((li) => {
+      if (!li.isConnected || !li.querySelector('[data-xcv-recommend="hidden"]')) {
+        li.removeAttribute('data-xcv-recommend-row');
+        delete li.dataset.xcvOrigHeight;
       }
     });
 
@@ -124,6 +134,15 @@
           const btnCount = el.querySelectorAll('button, [role="button"]').length;
           if (hasFollow && (hasMore || btnCount >= 2)) {
             if (el !== main && el !== main.firstElementChild) {
+              // 虚拟列表（UL > LI 绝对定位 + translateY）中需要先记录整行高度，再隐藏整行并压缩后续偏移
+              const row = el.closest('li');
+              if (row) {
+                if (!row.dataset.xcvOrigHeight) {
+                  const h = Math.round(row.getBoundingClientRect().height);
+                  if (h > 0) row.dataset.xcvOrigHeight = String(h);
+                }
+                row.setAttribute('data-xcv-recommend-row', 'hidden');
+              }
               el.setAttribute('data-xcv-recommend', 'hidden');
             }
             break;
@@ -134,9 +153,69 @@
     }
   }
 
+  // 消除虚拟列表隐藏推荐关注行后留下的空白：后续行用负 margin 抵消被隐藏行的高度
+  function collapseRecommendRows() {
+    if (!settings.hideRecommend) {
+      document.querySelectorAll('li[data-xcv-shifted="true"]').forEach((li) => {
+        li.style.marginTop = '';
+        li.removeAttribute('data-xcv-shifted');
+      });
+      return;
+    }
+
+    const hiddenRows = document.querySelectorAll('li[data-xcv-recommend-row="hidden"]');
+    const uls = new Set();
+    hiddenRows.forEach((li) => {
+      if (li.parentElement) uls.add(li.parentElement);
+    });
+
+    // 清理不再属于含隐藏行列表的旧偏移
+    document.querySelectorAll('li[data-xcv-shifted="true"]').forEach((li) => {
+      const ul = li.parentElement;
+      if (!ul || !ul.querySelector('li[data-xcv-recommend-row="hidden"]')) {
+        li.style.marginTop = '';
+        li.removeAttribute('data-xcv-shifted');
+      }
+    });
+
+    for (const ul of uls) {
+      // 仅 X 虚拟时间线（LI 绝对定位 + translateY）需要负 margin 压缩；普通流列表隐藏后会自动收缩
+      const isVirtual = Array.from(ul.children).some((li) =>
+        li.tagName === 'LI' && (getComputedStyle(li).position === 'absolute' || /translateY/i.test(li.style.transform || ''))
+      );
+      if (!isVirtual) {
+        ul.querySelectorAll('li[data-xcv-shifted="true"]').forEach((li) => {
+          li.style.marginTop = '';
+          li.removeAttribute('data-xcv-shifted');
+        });
+        continue;
+      }
+
+      let cum = 0;
+      for (const child of ul.children) {
+        if (child.tagName !== 'LI') continue;
+        if (child.hasAttribute('data-xcv-recommend-row')) {
+          cum += Number(child.dataset.xcvOrigHeight || 0);
+          if (child.hasAttribute('data-xcv-shifted')) {
+            child.style.marginTop = '';
+            child.removeAttribute('data-xcv-shifted');
+          }
+        } else if (cum > 0) {
+          const val = `-${cum}px`;
+          if (child.style.marginTop !== val) child.style.marginTop = val;
+          if (!child.hasAttribute('data-xcv-shifted')) child.setAttribute('data-xcv-shifted', 'true');
+        } else if (child.hasAttribute('data-xcv-shifted')) {
+          child.style.marginTop = '';
+          child.removeAttribute('data-xcv-shifted');
+        }
+      }
+    }
+  }
+
   function applyDomMarks() {
     updateMainMetrics();
     markRecommendModules();
+    collapseRecommendRows();
 
     const aside = findAside();
     if (!aside) return;
@@ -188,11 +267,18 @@
           scheduleApply();
           return;
         }
+        // 虚拟列表滚动时会更新 LI 的 style，若外部样式被重置则及时补回负偏移
+        if (m.type === 'attributes' && m.attributeName === 'style' && m.target && m.target.tagName === 'LI' && m.target.closest('ul')) {
+          scheduleApply();
+          return;
+        }
       }
     });
     observer.observe(document.documentElement, {
       childList: true,
-      subtree: true
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['style']
     });
   }
 

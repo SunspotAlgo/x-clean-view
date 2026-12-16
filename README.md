@@ -12,7 +12,7 @@ X Clean View hides the distracting modules in X's right sidebar — Live, Trends
 ### Features
 
 - **Hide right sidebar cards**: Live, Trends, Who to follow, Premium promo, and footer links are all hidden automatically.
-- **Hide timeline follow recommendations**: Removes "Who to follow" / Suggested modules inside the timeline.
+- **Hide timeline follow recommendations**: Removes "Who to follow" / Suggested modules inside the timeline and collapses the virtualized row offset so no blank gap is left behind.
 - **Top search bar**: The search box no longer takes up a whole right column. It is pinned at the top of the main timeline, stays accessible while scrolling, and opens its suggestion dropdown at full width.
 - **Clean single-column layout**: Left navigation + centered 680px timeline, with the page title/tabs bar sticking neatly below the search bar. Keeps its width on Creator Studio and other standard pages while leaving the Grok page untouched.
 - **Optional left-nav cleanup**: An opt-in toggle hides Explore / Calls / Grok / Premium in the left sidebar.
@@ -45,7 +45,7 @@ Install [Tampermonkey](https://www.tampermonkey.net/) and add `userscript/x-clea
 ### 功能
 
 - **屏蔽右侧栏卡片**：直播、趋势、推荐关注、Premium 推广、页脚链接全部自动隐藏。
-- **隐藏时间线推荐关注**：隐藏时间线里插入的「推荐关注 / Who to follow」模块。
+- **隐藏时间线推荐关注**：隐藏时间线里插入的「推荐关注 / Who to follow」模块，并同步压缩虚拟列表行偏移，不留大块空白。
 - **顶部一条搜索框**：搜索框不再占用右侧整列，固定在主栏顶部，滚动页面时始终可用，输入时下拉建议列表与搜索条同宽展开。
 - **极简单栏布局**：左侧导航 + 中间 680px 时间线居中，页面标题 / tabs 栏自动贴在搜索条下方；创作者工作室等标准页面保持 680px 宽度，Grok 页面保持原生布局不受影响。
 - **按需隐藏左侧四个入口**：可开启隐藏左侧导航中的「探索 / 呼叫 / Grok / 订阅」。

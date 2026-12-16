@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "X 极简视图",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "隐藏 X 右侧栏的直播、趋势、推荐关注等卡片与时间线推荐关注，改为单栏居中布局，并把搜索框做成顶部一条搜索栏；可按需隐藏左侧探索/呼叫/Grok/订阅入口。",
   "homepage_url": "https://github.com/SunspotAlgo/x-clean-view",
   "icons": {

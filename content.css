@@ -29,7 +29,8 @@ html:not([data-xcv-enabled="false"]) [data-xcv-hidden="true"] {
 }
 
 /* 时间线内「推荐关注」模块（由 content.js 精确标记） */
-html[data-xcv-hide-recommend="true"] [data-xcv-recommend="hidden"] {
+html[data-xcv-hide-recommend="true"] [data-xcv-recommend="hidden"],
+html[data-xcv-hide-recommend="true"] li[data-xcv-recommend-row="hidden"] {
   display: none !important;
 }
 

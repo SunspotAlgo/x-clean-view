@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1 — 2026-12-16
+
+- Fixed large blank gaps left in X's virtualized timeline after hiding "Who to follow" rows: hidden rows are collapsed and subsequent `translateY` rows are shifted up with negative margins (reverted automatically when the toggle is turned off).
+
 ## 1.2.0 — 2026-12-16
 
 - Fixed Grok page (`/i/grok`) layout breaking: all layout overrides now exclude pages containing `.grok-sidebar` and only target the sidebar that contains the search box.
