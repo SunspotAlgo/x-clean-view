@@ -1,0 +1,161 @@
+/* ==========================================================================
+   X 极简视图 · 样式表
+   1) 隐藏右侧栏除搜索框以外的全部模块（直播 / 趋势 / 推荐关注 / Premium / 页脚等）
+   2) 去掉右侧栏后改为「左栏 + 主时间线」紧凑居中单栏布局，主时间线加宽到 680px
+   3) 把搜索框移到主时间线顶部，做成一条细窄的顶部搜索栏，不再占用右侧一整列
+   4) 首帧通过 :has() 生效，避免页面加载时右侧卡片闪现
+   ========================================================================== */
+
+/* 0. 首帧防闪烁：隐藏右侧栏内所有不包含搜索框的直接模块 */
+html:not([data-xcv-enabled="false"]) .group\/app-frame aside > div > div > :not(:has([data-testid="SearchBox_Search_Input"])) {
+  display: none !important;
+}
+
+/* 兜底：右侧栏里的卡片（section）与页脚导航（nav）一律隐藏 */
+html:not([data-xcv-enabled="false"]) .group\/app-frame aside section:not(:has([data-testid="SearchBox_Search_Input"])),
+html:not([data-xcv-enabled="false"]) .group\/app-frame aside nav:not(:has([data-testid="SearchBox_Search_Input"])) {
+  display: none !important;
+}
+
+/* 兼容旧版 X DOM */
+html:not([data-xcv-enabled="false"]) aside[role="complementary"] > div > :not(:has([data-testid="SearchBox_Search_Input"])):not(:has(form[role="search"])) {
+  display: none !important;
+}
+
+/* JS 精确标记的非搜索分支 */
+html:not([data-xcv-enabled="false"]) [data-xcv-hidden="true"] {
+  display: none !important;
+}
+
+/* 1. 主时间线宽度：默认加宽到 680px */
+html[data-xcv-widen="true"] {
+  --x-main-column-width: 680px !important;
+}
+
+html[data-xcv-widen="true"] .group\/app-frame {
+  --x-main-column-width: 680px !important;
+}
+
+/* 2. 桌面端极简布局：单栏居中 + 顶部一条搜索框 */
+@media (min-width: 1024px) {
+  /* 外层网格只保留「左栏 + 主栏」，整体居中 */
+  html:not([data-xcv-enabled="false"]) .group\/app-frame > div.grid {
+    grid-template-columns: auto auto !important;
+    justify-content: center !important;
+  }
+
+  /* 主内容区去掉右侧栏列，只留时间线一列 */
+  html:not([data-xcv-enabled="false"]) .group\/app-frame > div.grid > div[class*="col-start-2"] {
+    grid-template-columns: var(--x-main-column-width) !important;
+    justify-content: center !important;
+  }
+
+  /* 保留搜索框时：主栏下移 56px 给顶部搜索条，页面标题/tabs 栏粘在搜索条下方 */
+  html:not([data-xcv-enabled="false"]):not([data-xcv-keep-search="false"]) main {
+    margin-top: 56px !important;
+  }
+
+  html:not([data-xcv-enabled="false"]):not([data-xcv-keep-search="false"]) main header.x-page-header-surface {
+    top: 56px !important;
+  }
+
+  /* 搜索框改为顶部一条：复用原 aside，固定在与主栏同宽的主栏顶部 */
+  html:not([data-xcv-enabled="false"]):not([data-xcv-keep-search="false"]) .group\/app-frame aside {
+    position: fixed !important;
+    top: 0 !important;
+    left: var(--xcv-main-left, calc(50% + 128px - var(--x-main-column-width) * 0.5)) !important;
+    width: var(--xcv-main-width, var(--x-main-column-width)) !important;
+    height: 56px !important;
+    min-height: 56px !important;
+    max-height: 56px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 20px !important;
+    margin: 0 !important;
+    background: #ffffff;
+    border-bottom: 1px solid #eff3f4;
+    border-left: 1px solid #eff3f4;
+    border-right: 1px solid #eff3f4;
+    box-sizing: border-box !important;
+    z-index: 60 !important;
+    --sidebar-pad: 0px;
+  }
+
+  html[data-theme="dim"]:not([data-xcv-enabled="false"]):not([data-xcv-keep-search="false"]) .group\/app-frame aside {
+    background: #15202b;
+    border-color: #38444d;
+  }
+
+  html[data-theme="dark"]:not([data-xcv-enabled="false"]):not([data-xcv-keep-search="false"]) .group\/app-frame aside {
+    background: #000000;
+    border-color: #2f3336;
+  }
+
+  /* 重置 aside 内部包裹层，让搜索框铺满这一条 */
+  html:not([data-xcv-enabled="false"]):not([data-xcv-keep-search="false"]) .group\/app-frame aside > div:has([data-testid="SearchBox_Search_Input"]),
+  html:not([data-xcv-enabled="false"]):not([data-xcv-keep-search="false"]) .group\/app-frame aside > div > div:has([data-testid="SearchBox_Search_Input"]) {
+    width: 100% !important;
+    height: 40px !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    position: static !important;
+    gap: 0 !important;
+    flex: 0 0 auto !important;
+  }
+
+  html:not([data-xcv-enabled="false"]):not([data-xcv-keep-search="false"]) .group\/app-frame aside > div > div > :has([data-testid="SearchBox_Search_Input"]) {
+    width: 100% !important;
+    height: 40px !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    position: static !important;
+    display: flex !important;
+    align-items: center !important;
+    overflow: visible !important;
+    flex: 0 0 auto !important;
+  }
+
+  /* 搜索胶囊与表单铺满整条 */
+  html:not([data-xcv-enabled="false"]):not([data-xcv-keep-search="false"]) .group\/app-frame aside div:has(> form[role="search"]) {
+    width: 100% !important;
+    flex: 1 1 auto !important;
+  }
+
+  /* 禁用搜索容器自带的 sticky 背景伪元素，避免高度和背景冲突 */
+  html:not([data-xcv-enabled="false"]):not([data-xcv-keep-search="false"]) .group\/app-frame aside > div > div > :has([data-testid="SearchBox_Search_Input"])::before {
+    display: none !important;
+    content: none !important;
+  }
+
+  html:not([data-xcv-enabled="false"]):not([data-xcv-keep-search="false"]) .group\/app-frame aside form[role="search"],
+  html:not([data-xcv-enabled="false"]):not([data-xcv-keep-search="false"]) .group\/app-frame aside form[role="search"] > div:first-child {
+    width: 100% !important;
+    height: 40px !important;
+  }
+
+  /* 搜索框轻微视觉打磨 */
+  html:not([data-xcv-enabled="false"]):not([data-xcv-keep-search="false"]) .group\/app-frame aside form[role="search"] > div:first-child {
+    transition: background-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  html:not([data-xcv-enabled="false"]):not([data-xcv-keep-search="false"]) .group\/app-frame aside form[role="search"]:focus-within > div:first-child {
+    box-shadow: 0 0 0 1px rgba(29, 155, 240, 0.35), 0 4px 16px rgba(15, 20, 25, 0.08);
+  }
+
+  /* 关闭“保留搜索框”时，整个右侧栏隐藏，主栏占满单栏居中 */
+  html:not([data-xcv-enabled="false"])[data-xcv-keep-search="false"] .group\/app-frame aside {
+    display: none !important;
+  }
+}
+
+/* 最高优先级：JS 标记的非搜索分支始终隐藏，不被上方布局规则覆盖 */
+html:not([data-xcv-enabled="false"]) .group\/app-frame [data-xcv-hidden="true"] {
+  display: none !important;
+}
