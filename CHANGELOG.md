@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0 — 2026-12-16
+
+- Fixed Grok page (`/i/grok`) layout breaking: all layout overrides now exclude pages containing `.grok-sidebar` and only target the sidebar that contains the search box.
+- Kept the 680px main column width consistent on Creator Studio and other non-Grok pages.
+- Added an opt-out toggle to hide "Who to follow" / 推荐关注 modules inside the timeline.
+- Added an opt-in toggle to hide Explore / Calls / Grok / Premium entries in the left navigation.
+- Updated the bundled Tampermonkey userscript.
+
 ## 1.1.0 — 2026-12-16
 
 - Moved the search box from the right sidebar into a slim top search bar aligned with the main timeline.

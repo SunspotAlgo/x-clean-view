@@ -12,8 +12,10 @@ X Clean View hides the distracting modules in X's right sidebar — Live, Trends
 ### Features
 
 - **Hide right sidebar cards**: Live, Trends, Who to follow, Premium promo, and footer links are all hidden automatically.
+- **Hide timeline follow recommendations**: Removes "Who to follow" / Suggested modules inside the timeline.
 - **Top search bar**: The search box no longer takes up a whole right column. It is pinned at the top of the main timeline, stays accessible while scrolling, and opens its suggestion dropdown at full width.
-- **Clean single-column layout**: Left navigation + centered 680px timeline, with the page title/tabs bar sticking neatly below the search bar.
+- **Clean single-column layout**: Left navigation + centered 680px timeline, with the page title/tabs bar sticking neatly below the search bar. Keeps its width on Creator Studio and other standard pages while leaving the Grok page untouched.
+- **Optional left-nav cleanup**: An opt-in toggle hides Explore / Calls / Grok / Premium in the left sidebar.
 - **Light / Dark themes** and **Chinese / English UI** in the settings popup.
 - **Author profile link**: The settings popup shows the maintainer's X profile (`https://x.com/SunspotAlgo`) along with the GitHub repository and website.
 - **Tampermonkey userscript included**: `userscript/x-clean-view.user.js` offers the same layout without installing the extension.
@@ -43,8 +45,10 @@ Install [Tampermonkey](https://www.tampermonkey.net/) and add `userscript/x-clea
 ### 功能
 
 - **屏蔽右侧栏卡片**：直播、趋势、推荐关注、Premium 推广、页脚链接全部自动隐藏。
+- **隐藏时间线推荐关注**：隐藏时间线里插入的「推荐关注 / Who to follow」模块。
 - **顶部一条搜索框**：搜索框不再占用右侧整列，固定在主栏顶部，滚动页面时始终可用，输入时下拉建议列表与搜索条同宽展开。
-- **极简单栏布局**：左侧导航 + 中间 680px 时间线居中，页面标题 / tabs 栏自动贴在搜索条下方。
+- **极简单栏布局**：左侧导航 + 中间 680px 时间线居中，页面标题 / tabs 栏自动贴在搜索条下方；创作者工作室等标准页面保持 680px 宽度，Grok 页面保持原生布局不受影响。
+- **按需隐藏左侧四个入口**：可开启隐藏左侧导航中的「探索 / 呼叫 / Grok / 订阅」。
 - **浅色 / 深色主题**与**中文 / 英文界面**切换（在扩展弹窗中）。
 - **我的 X 主页入口**：设置面板展示维护者 X 主页地址 `https://x.com/SunspotAlgo`，同时提供 GitHub 仓库与官网链接。
 - **附带油猴脚本**：`userscript/x-clean-view.user.js` 可提供相同布局，无需安装扩展。

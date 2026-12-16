@@ -4,7 +4,9 @@
   const DEFAULTS = {
     hideCards: true,
     keepSearch: true,
-    widenTimeline: true
+    widenTimeline: true,
+    hideRecommend: true,
+    hideNavExtras: false
   };
 
   const KEYS = Object.keys(DEFAULTS);
@@ -21,6 +23,10 @@
       'opt.keepSearchHint': '固定在主栏顶部一条，随时可搜索',
       'opt.widenTimeline': '加宽时间线',
       'opt.widenTimelineHint': '主栏 600px → 680px，单栏更舒展',
+      'opt.hideRecommend': '隐藏推荐关注',
+      'opt.hideRecommendHint': '隐藏时间线里的「推荐关注」模块',
+      'opt.hideNavExtras': '隐藏左侧四个入口',
+      'opt.hideNavExtrasHint': '探索 · 呼叫 · Grok · 订阅（按需开启）',
       'btn.reset': '恢复默认设置',
       'link.github': 'GitHub 仓库',
       'footer.made': '由 SunspotAlgo 开源维护'
@@ -36,6 +42,10 @@
       'opt.keepSearchHint': 'Pinned as a slim bar above the timeline',
       'opt.widenTimeline': 'Widen timeline',
       'opt.widenTimelineHint': 'Main column 600px → 680px, cleaner single column',
+      'opt.hideRecommend': 'Hide follow recommendations',
+      'opt.hideRecommendHint': 'Hide "Who to follow" blocks in the timeline',
+      'opt.hideNavExtras': 'Hide 4 extra nav items',
+      'opt.hideNavExtrasHint': 'Explore · Calls · Grok · Premium (opt-in)',
       'btn.reset': 'Reset to defaults',
       'link.github': 'GitHub Repo',
       'footer.made': 'Open source by SunspotAlgo'

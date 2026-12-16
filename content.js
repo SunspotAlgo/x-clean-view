@@ -4,8 +4,18 @@
   const DEFAULTS = {
     hideCards: true,
     keepSearch: true,
-    widenTimeline: true
+    widenTimeline: true,
+    hideRecommend: true,
+    hideNavExtras: false
   };
+
+  const RECOMMEND_TITLES = [
+    '推荐关注',
+    'Who to follow',
+    '推薦跟隨',
+    'Suggestions for you',
+    'Suggested for you'
+  ];
 
   let settings = { ...DEFAULTS };
   let rafId = 0;
@@ -17,16 +27,22 @@
     return document.documentElement;
   }
 
+  function isGrokPage() {
+    return Boolean(document.querySelector('.grok-sidebar')) || location.pathname.startsWith('/i/grok');
+  }
+
   // 同步主栏的位置和宽度到 CSS 变量，供顶部搜索条对齐主栏使用
   function updateMainMetrics() {
     const html = root();
+    if (!html || isGrokPage()) return;
     const main = document.querySelector('main');
-    if (!html || !main) return;
+    if (!main) return;
     if (resizeObserver && main !== observedMain) {
       resizeObserver.disconnect();
       resizeObserver.observe(main);
       observedMain = main;
     }
+    if (!document.querySelector('[data-testid="SearchBox_Search_Input"]')) return;
     const rect = main.getBoundingClientRect();
     if (rect.width > 0) {
       html.style.setProperty('--xcv-main-left', Math.round(rect.left) + 'px');
@@ -40,13 +56,15 @@
     html.setAttribute('data-xcv-enabled', settings.hideCards ? 'true' : 'false');
     html.setAttribute('data-xcv-keep-search', settings.keepSearch ? 'true' : 'false');
     html.setAttribute('data-xcv-widen', settings.widenTimeline ? 'true' : 'false');
+    html.setAttribute('data-xcv-hide-recommend', settings.hideRecommend ? 'true' : 'false');
+    html.setAttribute('data-xcv-hide-nav-extras', settings.hideNavExtras ? 'true' : 'false');
   }
 
+  // 只查找包含搜索框的右侧栏，避免误伤 Grok 页面等独立 aside
   function findAside() {
     return (
-      document.querySelector('.group\\/app-frame aside') ||
-      document.querySelector('aside[role="complementary"]') ||
-      document.querySelector('aside')
+      document.querySelector('.group\\/app-frame aside:has([data-testid="SearchBox_Search_Input"])') ||
+      document.querySelector('aside[role="complementary"]:has([data-testid="SearchBox_Search_Input"])')
     );
   }
 
@@ -57,8 +75,69 @@
     });
   }
 
+  // 标记时间线内的「推荐关注」模块，供 CSS 隐藏
+  function markRecommendModules() {
+    const main = document.querySelector('main');
+    if (!main) return;
+
+    if (!settings.hideRecommend) {
+      document.querySelectorAll('[data-xcv-recommend="hidden"]').forEach((el) => {
+        el.removeAttribute('data-xcv-recommend');
+      });
+      return;
+    }
+
+    // 清理已经失效或被复用的旧标记
+    document.querySelectorAll('[data-xcv-recommend="hidden"]').forEach((el) => {
+      const text = el.isConnected ? (el.textContent || '') : '';
+      if (!el.isConnected || !RECOMMEND_TITLES.some((k) => text.includes(k))) {
+        el.removeAttribute('data-xcv-recommend');
+      }
+    });
+
+    const mainRect = main.getBoundingClientRect();
+    if (mainRect.width < 200) return;
+
+    // 快速跳过：主栏文本里没有推荐关注标题时不做精确扫描
+    const rawText = main.textContent || '';
+    if (!RECOMMEND_TITLES.some((k) => rawText.includes(k))) return;
+
+    const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+    let node;
+    const titleEls = [];
+    while ((node = walker.nextNode())) {
+      const txt = (node.textContent || '').trim();
+      if (RECOMMEND_TITLES.includes(txt) && node.parentElement) {
+        titleEls.push(node.parentElement);
+      }
+    }
+
+    for (const titleEl of titleEls) {
+      if (titleEl.closest('[data-xcv-recommend="hidden"]')) continue;
+      let el = titleEl;
+      for (let depth = 0; depth < 9 && el && el !== main; depth++) {
+        const r = el.getBoundingClientRect();
+        if (r.width >= mainRect.width * 0.7 && r.height >= 100 && r.height <= 1500) {
+          const text = el.textContent || '';
+          const hasFollow = text.includes('关注') || /Follow|Following|跟隨/i.test(text);
+          const hasMore = /显示更多|Show more|顯示更多/.test(text);
+          const btnCount = el.querySelectorAll('button, [role="button"]').length;
+          if (hasFollow && (hasMore || btnCount >= 2)) {
+            if (el !== main && el !== main.firstElementChild) {
+              el.setAttribute('data-xcv-recommend', 'hidden');
+            }
+            break;
+          }
+        }
+        el = el.parentElement;
+      }
+    }
+  }
+
   function applyDomMarks() {
     updateMainMetrics();
+    markRecommendModules();
+
     const aside = findAside();
     if (!aside) return;
 
@@ -70,7 +149,6 @@
 
     const input = aside.querySelector('[data-testid="SearchBox_Search_Input"]');
     if (!input) {
-      // 搜索框尚未渲染，不提前动 aside 内部；等待 MutationObserver 再次触发
       return;
     }
 
@@ -85,9 +163,7 @@
       if (parent === aside || aside.contains(parent)) {
         for (const child of parent.children) {
           if (child === cur || child.contains(cur)) continue;
-          // 保留搜索框同级的隐藏辅助 input，不误伤表单控件
           if (child.tagName === 'INPUT') continue;
-          // 跳过 sr-only / 无渲染节点
           if (child.classList && child.classList.contains('sr-only')) continue;
           child.setAttribute('data-xcv-hidden', 'true');
         }
